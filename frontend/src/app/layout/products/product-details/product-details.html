@@ -1,0 +1,96 @@
+<section class="container">
+  @switch (status()) {
+    @case ('loading') {
+      <p class="state-message">Loading product...</p>
+    }
+    @case ('error') {
+      <p class="alert alert-error" role="alert">{{ errorMessage() }}</p>
+      <p class="back-link"><a routerLink="/products-list">Back to products</a></p>
+    }
+    @default {
+      @if (product(); as item) {
+        <div class="details">
+          <div class="gallery">
+            @if (item.images[selectedImage()]; as image) {
+              <img class="main-image" [src]="image | imageUrl" [alt]="item.name" />
+            } @else {
+              <div class="main-image"></div>
+            }
+            @if (item.images.length > 1) {
+              <ul class="thumbnails">
+                @for (image of item.images; track $index) {
+                  <li>
+                    <button
+                      type="button"
+                      class="thumbnail"
+                      [class.selected]="$index === selectedImage()"
+                      [attr.aria-label]="'Show image ' + ($index + 1)"
+                      (click)="selectedImage.set($index)"
+                    >
+                      <img [src]="image | imageUrl" alt="" />
+                    </button>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+
+          <div class="info">
+            <h1>{{ item.name }}</h1>
+            <p class="price">{{ item.price | price }}</p>
+            @if (stockLabel(); as label) {
+              <p class="stock" [class.out-of-stock]="item.qty === 0">{{ label }}</p>
+            }
+            <p class="description">{{ item.description }}</p>
+            @if (unavailableMessage(); as message) {
+              <p class="alert">{{ message }}</p>
+            }
+
+            <div class="quantity">
+              <span id="quantity-label">Quantity</span>
+              <div class="quantity-control" role="group" aria-labelledby="quantity-label">
+                <button
+                  type="button"
+                  class="button button-outline button-small"
+                  aria-label="Decrease quantity"
+                  [disabled]="!canAddToCart() || quantity() <= 1"
+                  (click)="decreaseQuantity()"
+                >
+                  -
+                </button>
+                <span class="quantity-value">{{ quantity() }}</span>
+                <button
+                  type="button"
+                  class="button button-outline button-small"
+                  aria-label="Increase quantity"
+                  [disabled]="!canAddToCart() || quantity() >= item.qty"
+                  (click)="increaseQuantity()"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              class="button add-to-cart"
+              [disabled]="!canAddToCart() || isAdding()"
+              (click)="addToCart()"
+            >
+              Add to cart
+            </button>
+
+            @if (addedToCart()) {
+              <p class="alert alert-success" role="status">
+                Added to cart. <a routerLink="/cart">View cart</a>
+              </p>
+            }
+            @if (cartError()) {
+              <p class="alert alert-error" role="alert">{{ cartError() }}</p>
+            }
+          </div>
+        </div>
+      }
+    }
+  }
+</section>

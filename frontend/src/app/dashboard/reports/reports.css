@@ -1,0 +1,102 @@
+.intro {
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+.range-form {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-5);
+}
+
+fieldset {
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  margin-bottom: var(--space-2);
+  font-weight: 600;
+}
+
+.range-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.range-fields .field {
+  margin-bottom: var(--space-2);
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.alert {
+  margin-top: var(--space-5);
+}
+
+.metrics {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-5);
+}
+
+.metric h2 {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-base);
+  font-weight: 500;
+}
+
+.metric-value {
+  margin-block: var(--space-2);
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.report-section {
+  margin-top: var(--space-6);
+}
+
+.report-section h2 {
+  margin-bottom: var(--space-3);
+  font-size: 1.125rem;
+}
+
+.report-section .state-message {
+  padding-block: var(--space-3);
+}
+
+.customer-name {
+  display: block;
+}
+
+.report-columns {
+  display: grid;
+  column-gap: var(--space-5);
+}
+
+@media (min-width: 48rem) {
+  .metrics {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 64rem) {
+  .range-form {
+    max-width: 40rem;
+  }
+
+  .report-columns {
+    grid-template-columns: 1fr 1fr;
+  }
+}

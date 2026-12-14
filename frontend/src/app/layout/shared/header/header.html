@@ -1,0 +1,112 @@
+<header class="header">
+  <div class="container header-bar">
+    <a class="logo" routerLink="/home">My Store</a>
+    <button
+      type="button"
+      class="button button-outline button-small menu-toggle"
+      aria-controls="main-nav"
+      [attr.aria-expanded]="menuOpen()"
+      (click)="toggleMenu()"
+    >
+      Menu
+    </button>
+    <nav id="main-nav" class="nav" aria-label="Main" [class.open]="menuOpen()">
+      <ul class="nav-links">
+        <li>
+          <a
+            class="nav-link"
+            routerLink="/home"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            (click)="closeMenu()"
+            >Home</a
+          >
+        </li>
+        <li>
+          <a
+            class="nav-link"
+            routerLink="/products-list"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            (click)="closeMenu()"
+            >Our Products</a
+          >
+        </li>
+        @for (item of navCategories(); track item.category._id) {
+          <li class="category">
+            <a
+              class="nav-link"
+              routerLink="/products-list"
+              [queryParams]="{ categoryId: item.category._id }"
+              (click)="closeMenu()"
+              >{{ item.category.name }}</a
+            >
+            @if (item.subcategories.length) {
+              <ul class="subcategories">
+                @for (subcategory of item.subcategories; track subcategory._id) {
+                  <li>
+                    <a
+                      class="nav-link"
+                      routerLink="/products-list"
+                      [queryParams]="{ categoryId: subcategory._id }"
+                      (click)="closeMenu()"
+                      >{{ subcategory.name }}</a
+                    >
+                  </li>
+                }
+              </ul>
+            }
+          </li>
+        }
+      </ul>
+      <ul class="nav-account">
+        <li>
+          <a class="nav-link" routerLink="/cart" routerLinkActive="active" (click)="closeMenu()"
+            >Cart ({{ cartCount() }})</a
+          >
+        </li>
+        @if (user(); as currentUser) {
+          <li class="user-name">{{ currentUser.name }}</li>
+          @if (currentUser.role === 'Admin') {
+            <li>
+              <a class="nav-link" routerLink="/dashboard" (click)="closeMenu()">Dashboard</a>
+            </li>
+          } @else {
+            <li>
+              <a
+                class="nav-link"
+                routerLink="/my-profile"
+                routerLinkActive="active"
+                (click)="closeMenu()"
+                >My Profile</a
+              >
+            </li>
+            <li>
+              <a
+                class="nav-link"
+                routerLink="/orders"
+                routerLinkActive="active"
+                (click)="closeMenu()"
+                >Orders</a
+              >
+            </li>
+          }
+          <li>
+            <button type="button" class="nav-link nav-button" (click)="logout()">Logout</button>
+          </li>
+        } @else {
+          <li>
+            <a class="nav-link" routerLink="/login" routerLinkActive="active" (click)="closeMenu()"
+              >Login</a
+            >
+          </li>
+          <li>
+            <a class="nav-link" routerLink="/signup" routerLinkActive="active" (click)="closeMenu()"
+              >Signup</a
+            >
+          </li>
+        }
+      </ul>
+    </nav>
+  </div>
+</header>

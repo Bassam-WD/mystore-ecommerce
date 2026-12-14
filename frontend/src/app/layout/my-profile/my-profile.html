@@ -1,0 +1,25 @@
+<section class="container profile">
+  <h1>My Profile</h1>
+
+  @switch (status()) {
+    @case ('loading') {
+      <p class="state-message">Loading profile...</p>
+    }
+    @case ('error') {
+      <p class="alert alert-error" role="alert">{{ errorMessage() }}</p>
+    }
+    @default {
+      @if (profile(); as user) {
+        <dl class="details">
+          <dt>Name</dt>
+          <dd>{{ user.name }}</dd>
+          <dt>Email</dt>
+          <dd>{{ user.email }}</dd>
+          <dt>Phone</dt>
+          <dd>{{ user.phone || 'Not provided' }}</dd>
+        </dl>
+        <a class="button button-outline" routerLink="/orders">View orders</a>
+      }
+    }
+  }
+</section>

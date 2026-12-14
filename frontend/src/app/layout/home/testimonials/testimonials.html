@@ -1,0 +1,95 @@
+<section class="testimonials">
+  <h2>What customers say</h2>
+
+  @switch (status()) {
+    @case ('loading') {
+      <p class="state-message">Loading reviews...</p>
+    }
+    @case ('error') {
+      <p class="alert alert-error" role="alert">{{ errorMessage() }}</p>
+    }
+    @default {
+      @if (testimonials().length) {
+        <ul class="testimonial-list">
+          @for (testimonial of testimonials(); track testimonial._id) {
+            <li class="testimonial">
+              <p class="rating" [attr.aria-label]="testimonial.rating + ' out of 5'">
+                @for (star of stars; track star) {
+                  <span [class.star-filled]="star <= testimonial.rating" aria-hidden="true">★</span>
+                }
+              </p>
+              <p class="comment">{{ testimonial.comment }}</p>
+              <p class="author">
+                {{ testimonial.user.name }}
+                <span class="date">{{ testimonial.createdAt | date: 'mediumDate' }}</span>
+              </p>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="state-message">No reviews yet.</p>
+      }
+    }
+  }
+
+  @if (user(); as currentUser) {
+    @if (currentUser.role === 'User') {
+      <form
+        class="testimonial-form"
+        novalidate
+        [formGroup]="testimonialForm"
+        (ngSubmit)="onSubmit()"
+      >
+        <h3>Share your experience</h3>
+
+        @if (submitError()) {
+          <p class="alert alert-error" role="alert">{{ submitError() }}</p>
+        }
+        @if (submitSuccess()) {
+          <p class="alert alert-success" role="status">
+            Thank you. Your review will appear once it is approved.
+          </p>
+        }
+
+        <p class="writing-as">Writing as {{ currentUser.name }}</p>
+
+        <fieldset class="field rating-field">
+          <legend>Rating</legend>
+          <div class="rating-options">
+            @for (star of stars; track star) {
+              <label class="rating-option">
+                <input type="radio" formControlName="rating" [value]="star" />
+                <span
+                  class="rating-star"
+                  [class.star-filled]="star <= testimonialForm.controls.rating.value"
+                  aria-hidden="true"
+                  >★</span
+                >
+                <span class="visually-hidden">{{ star }} out of 5</span>
+              </label>
+            }
+          </div>
+          @if (testimonialForm.controls.rating.invalid && testimonialForm.controls.rating.touched) {
+            <span class="error-text">Choose a rating from 1 to 5.</span>
+          }
+        </fieldset>
+
+        <div class="field">
+          <label for="comment">Message</label>
+          <textarea id="comment" formControlName="comment"></textarea>
+          @if (
+            testimonialForm.controls.comment.invalid && testimonialForm.controls.comment.touched
+          ) {
+            <span class="error-text">Message must be 5 to 500 characters.</span>
+          }
+        </div>
+
+        <button type="submit" class="button" [disabled]="isSubmitting()">Submit review</button>
+      </form>
+    }
+  } @else {
+    <p class="login-prompt">
+      <a routerLink="/login" [queryParams]="{ returnUrl: '/home' }">Login</a> to write a review.
+    </p>
+  }
+</section>

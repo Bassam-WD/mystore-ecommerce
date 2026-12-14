@@ -1,0 +1,93 @@
+<h1>Categories</h1>
+
+<form class="card add-form" novalidate [formGroup]="addForm" (ngSubmit)="add()">
+  <h2>Add category</h2>
+  <div class="add-fields">
+    <div class="field">
+      <label for="category-name">Name</label>
+      <input id="category-name" type="text" formControlName="name" />
+      @if (addForm.controls.name.invalid && addForm.controls.name.touched) {
+        <span class="error-text">Name must be 2 to 50 characters.</span>
+      }
+    </div>
+    <div class="field">
+      <label for="category-parent">Parent</label>
+      <select id="category-parent" formControlName="parentId">
+        <option value="">None (main category)</option>
+        @for (node of tree(); track node.category._id) {
+          <option [value]="node.category._id">{{ node.category.name }}</option>
+        }
+      </select>
+    </div>
+    <button type="submit" class="button" [disabled]="isBusy()">Add</button>
+  </div>
+</form>
+
+@if (actionError()) {
+  <p class="alert alert-error" role="alert">{{ actionError() }}</p>
+}
+
+@switch (status()) {
+  @case ('loading') {
+    <p class="state-message">Loading categories...</p>
+  }
+  @case ('error') {
+    <p class="alert alert-error" role="alert">{{ errorMessage() }}</p>
+  }
+  @default {
+    @if (rows().length) {
+      <ul class="category-list">
+        @for (row of rows(); track row.category._id) {
+          <li class="category-row" [class.main]="row.isMain" [class.sub]="!row.isMain">
+            @if (editingId() === row.category._id) {
+              <form
+                class="rename-form"
+                novalidate
+                [formGroup]="renameForm"
+                (ngSubmit)="rename(row.category)"
+              >
+                <label class="visually-hidden" [for]="'rename-' + row.category._id">New name</label>
+                <input [id]="'rename-' + row.category._id" type="text" formControlName="name" />
+                <button type="submit" class="button button-small" [disabled]="isBusy()">
+                  Save
+                </button>
+                <button
+                  type="button"
+                  class="button button-outline button-small"
+                  (click)="cancelRename()"
+                >
+                  Cancel
+                </button>
+                @if (renameForm.controls.name.invalid && renameForm.controls.name.touched) {
+                  <span class="error-text">Name must be 2 to 50 characters.</span>
+                }
+              </form>
+            } @else {
+              <span class="category-name">{{ row.category.name }}</span>
+              <div class="row-actions">
+                <button
+                  type="button"
+                  class="button button-outline button-small"
+                  [disabled]="isBusy()"
+                  (click)="startRename(row.category)"
+                >
+                  Rename
+                </button>
+                <button
+                  type="button"
+                  class="button button-danger button-small"
+                  [disabled]="isBusy()"
+                  (click)="delete(row.category)"
+                >
+                  Delete
+                </button>
+              </div>
+            }
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="state-message">No categories yet.</p>
+    }
+  }
+}

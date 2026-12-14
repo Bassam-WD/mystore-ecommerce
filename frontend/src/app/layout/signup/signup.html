@@ -1,0 +1,37 @@
+<section class="container auth">
+  <h1>Signup</h1>
+
+  <form class="auth-form" novalidate [formGroup]="signupForm" (ngSubmit)="onSubmit()">
+    @if (errorMessage()) {
+      <p class="alert alert-error" role="alert">{{ errorMessage() }}</p>
+    }
+
+    <div class="field">
+      <label for="name">Name</label>
+      <input id="name" type="text" autocomplete="name" formControlName="name" />
+      @if (signupForm.controls.name.invalid && signupForm.controls.name.touched) {
+        <span class="error-text">Name must be 3 to 50 characters.</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="email" formControlName="email" />
+      @if (signupForm.controls.email.invalid && signupForm.controls.email.touched) {
+        <span class="error-text">Enter a valid email address.</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="new-password" formControlName="password" />
+      @if (signupForm.controls.password.invalid && signupForm.controls.password.touched) {
+        <span class="error-text">Password is required.</span>
+      }
+    </div>
+
+    <button type="submit" class="button" [disabled]="isSubmitting()">Create account</button>
+  </form>
+
+  <p class="auth-switch">Already have an account? <a routerLink="/login">Login</a></p>
+</section>

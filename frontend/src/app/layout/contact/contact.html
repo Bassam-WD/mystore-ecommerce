@@ -1,0 +1,47 @@
+<section class="container contact">
+  <h1>Contact us</h1>
+  <p class="intro">Send us a message and we will reply by email.</p>
+
+  <form class="contact-form" novalidate [formGroup]="contactForm" (ngSubmit)="onSubmit()">
+    @if (errorMessage()) {
+      <p class="alert alert-error" role="alert">{{ errorMessage() }}</p>
+    }
+    @if (isSent()) {
+      <p class="alert alert-success" role="status">Your message has been sent.</p>
+    }
+
+    <div class="field">
+      <label for="name">Name</label>
+      <input id="name" type="text" autocomplete="name" formControlName="name" />
+      @if (contactForm.controls.name.invalid && contactForm.controls.name.touched) {
+        <span class="error-text">Name must be 3 to 50 characters.</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="email" formControlName="email" />
+      @if (contactForm.controls.email.invalid && contactForm.controls.email.touched) {
+        <span class="error-text">Enter a valid email address.</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="subject">Subject</label>
+      <input id="subject" type="text" formControlName="subject" />
+      @if (contactForm.controls.subject.invalid && contactForm.controls.subject.touched) {
+        <span class="error-text">Subject must be 3 to 100 characters.</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="message">Message</label>
+      <textarea id="message" formControlName="message"></textarea>
+      @if (contactForm.controls.message.invalid && contactForm.controls.message.touched) {
+        <span class="error-text">Message must be 10 to 1000 characters.</span>
+      }
+    </div>
+
+    <button type="submit" class="button" [disabled]="isSubmitting()">Send message</button>
+  </form>
+</section>

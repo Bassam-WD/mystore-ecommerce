@@ -1,0 +1,48 @@
+<h1>Messages</h1>
+
+<nav class="filter-tabs" aria-label="Filter messages">
+  @for (option of filters; track option.label) {
+    <a
+      class="button button-small"
+      routerLink="/dashboard/messages"
+      [queryParams]="{ status: option.value }"
+      [class.button-outline]="selectedStatus() !== option.value"
+      [attr.aria-current]="selectedStatus() === option.value ? 'page' : null"
+      >{{ option.label }}</a
+    >
+  }
+</nav>
+
+@switch (status()) {
+  @case ('loading') {
+    <p class="state-message">Loading messages...</p>
+  }
+  @case ('error') {
+    <p class="alert alert-error" role="alert">{{ errorMessage() }}</p>
+  }
+  @default {
+    @if (messages().length) {
+      <ul class="message-list">
+        @for (message of messages(); track message._id) {
+          <li>
+            <a
+              class="message-row"
+              [class.unread]="message.status === 'unread'"
+              [routerLink]="['/dashboard/messages', message._id]"
+            >
+              <span class="message-subject">{{ message.subject }}</span>
+              <span class="message-meta">
+                {{ message.name }} · {{ message.createdAt | date: 'medium' }}
+                @if (message.status === 'unread') {
+                  <span class="unread-label">Unread</span>
+                }
+              </span>
+            </a>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="state-message">No messages here.</p>
+    }
+  }
+}

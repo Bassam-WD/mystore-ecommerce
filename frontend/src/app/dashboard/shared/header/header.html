@@ -1,0 +1,41 @@
+<header class="sidebar-header">
+  <div class="sidebar-bar">
+    <a class="logo" routerLink="/dashboard/home" (click)="closeMenu()">My Store Admin</a>
+    <button
+      type="button"
+      class="button button-outline button-small menu-toggle"
+      aria-controls="dashboard-nav"
+      [attr.aria-expanded]="menuOpen()"
+      (click)="toggleMenu()"
+    >
+      Menu
+    </button>
+  </div>
+
+  <nav id="dashboard-nav" class="sidebar-nav" aria-label="Dashboard" [class.open]="menuOpen()">
+    <ul class="nav-links">
+      @for (link of navLinks; track link.path) {
+        <li>
+          <a
+            class="nav-link"
+            [routerLink]="link.path"
+            routerLinkActive="active"
+            (click)="closeMenu()"
+          >
+            {{ link.label }}
+          </a>
+        </li>
+      }
+    </ul>
+
+    <ul class="nav-account">
+      @if (user(); as currentUser) {
+        <li class="user-name">{{ currentUser.name }}</li>
+      }
+      <li><a class="nav-link" routerLink="/home">View store</a></li>
+      <li>
+        <button type="button" class="nav-link nav-button" (click)="logout()">Logout</button>
+      </li>
+    </ul>
+  </nav>
+</header>

@@ -1,0 +1,54 @@
+<section class="container">
+  @switch (status()) {
+    @case ('loading') {
+      <p class="state-message">Loading order...</p>
+    }
+    @case ('error') {
+      <p class="alert alert-error" role="alert">{{ errorMessage() }}</p>
+      <p class="back-link"><a routerLink="/orders">Back to orders</a></p>
+    }
+    @default {
+      @if (order(); as item) {
+        <p class="back-link"><a routerLink="/orders">Back to orders</a></p>
+
+        <div class="heading">
+          <h1>Order of {{ item.createdAt | date: 'mediumDate' }}</h1>
+          <app-status-badge [status]="item.status" />
+        </div>
+
+        @if (cancelError()) {
+          <p class="alert alert-error" role="alert">{{ cancelError() }}</p>
+        }
+
+        <h2>Items</h2>
+        <ul class="items">
+          @for (line of item.items; track line.product) {
+            <li class="item">
+              <span>{{ line.name }} x {{ line.quantity }}</span>
+              <span>{{ line.price * line.quantity | price }}</span>
+            </li>
+          }
+        </ul>
+        <p class="total">Total: {{ item.totalAmount | price }}</p>
+
+        <h2>Shipping address</h2>
+        <address class="address">
+          <strong>{{ item.shippingAddress.label }}</strong>
+          <span>{{ item.shippingAddress.address }}</span>
+          <span>{{ item.shippingAddress.phone }}</span>
+        </address>
+
+        @if (isCancellable()) {
+          <button
+            type="button"
+            class="button button-danger"
+            [disabled]="isCancelling()"
+            (click)="cancel(item)"
+          >
+            Cancel order
+          </button>
+        }
+      }
+    }
+  }
+</section>

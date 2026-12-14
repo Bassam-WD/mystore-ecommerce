@@ -1,0 +1,18 @@
+<article class="container content-page">
+  <h1>{{ title }}</h1>
+
+  @switch (status()) {
+    @case ('loading') {
+      <p class="state-message">Loading...</p>
+    }
+    @case ('error') {
+      <p class="alert alert-error" role="alert">{{ errorMessage() }}</p>
+    }
+    @case ('empty') {
+      <p class="state-message">This page has not been published yet.</p>
+    }
+    @default {
+      <div class="content">{{ content() }}</div>
+    }
+  }
+</article>

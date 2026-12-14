@@ -1,0 +1,46 @@
+<section class="container auth">
+  <h1>Login</h1>
+
+  <form #loginForm="ngForm" class="auth-form" novalidate (ngSubmit)="onSubmit(loginForm)">
+    @if (errorMessage()) {
+      <p class="alert alert-error" role="alert">{{ errorMessage() }}</p>
+    }
+
+    <div class="field">
+      <label for="email">Email</label>
+      <input
+        id="email"
+        type="email"
+        name="email"
+        autocomplete="email"
+        ngModel
+        #email="ngModel"
+        required
+        email
+      />
+      @if (email.invalid && email.touched) {
+        <span class="error-text">Enter a valid email address.</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="password">Password</label>
+      <input
+        id="password"
+        type="password"
+        name="password"
+        autocomplete="current-password"
+        ngModel
+        #password="ngModel"
+        required
+      />
+      @if (password.invalid && password.touched) {
+        <span class="error-text">Password is required.</span>
+      }
+    </div>
+
+    <button type="submit" class="button" [disabled]="isSubmitting()">Login</button>
+  </form>
+
+  <p class="auth-switch">No account yet? <a routerLink="/signup">Sign up</a></p>
+</section>

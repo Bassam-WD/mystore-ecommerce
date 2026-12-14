@@ -1,0 +1,149 @@
+<h1>Sales reports</h1>
+<p class="intro">Only delivered orders are counted.</p>
+
+<form class="card range-form" novalidate [formGroup]="rangeForm" (ngSubmit)="load()">
+  <fieldset>
+    <legend>Period</legend>
+    <div class="range-fields">
+      <div class="field">
+        <label for="range-start">From</label>
+        <input id="range-start" type="date" formControlName="startDate" />
+      </div>
+      <div class="field">
+        <label for="range-end">To</label>
+        <input id="range-end" type="date" formControlName="endDate" />
+      </div>
+    </div>
+    @if (rangeForm.invalid && rangeForm.touched) {
+      <span class="error-text">Choose a start date on or before the end date.</span>
+    }
+  </fieldset>
+
+  <div class="form-actions">
+    <button type="submit" class="button" [disabled]="status() === 'loading'">Apply</button>
+    <button
+      type="button"
+      class="button button-outline"
+      [disabled]="status() === 'loading'"
+      (click)="resetRange()"
+    >
+      This month
+    </button>
+  </div>
+</form>
+
+@switch (status()) {
+  @case ('loading') {
+    <p class="state-message">Loading reports...</p>
+  }
+  @case ('error') {
+    <p class="alert alert-error" role="alert">{{ errorMessage() }}</p>
+  }
+  @default {
+    <section class="metrics">
+      @for (metric of metrics(); track metric.label) {
+        <div class="card metric">
+          <h2>{{ metric.label }}</h2>
+          <p class="metric-value">
+            @if (metric.isPrice) {
+              {{ metric.value | price }}
+            } @else {
+              {{ metric.value | number: '1.0-0' }}
+            }
+          </p>
+        </div>
+      }
+    </section>
+
+    <section class="report-section">
+      <h2>Monthly sales</h2>
+      @if (monthlyRows().length) {
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Month</th>
+                <th scope="col">Revenue</th>
+                <th scope="col">Units</th>
+                <th scope="col">Orders</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of monthlyRows(); track row.key) {
+                <tr>
+                  <td>{{ row.label }}</td>
+                  <td>{{ row.revenue | price }}</td>
+                  <td>{{ row.quantity | number: '1.0-0' }}</td>
+                  <td>{{ row.orders | number: '1.0-0' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="state-message">No sales in this period.</p>
+      }
+    </section>
+
+    <div class="report-columns">
+      <section class="report-section">
+        <h2>Top products</h2>
+        @if (report()?.topProducts?.length) {
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">Product</th>
+                  <th scope="col">Units</th>
+                  <th scope="col">Revenue</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (product of report()?.topProducts; track product._id) {
+                  <tr>
+                    <td>{{ product.name }}</td>
+                    <td>{{ product.quantitySold | number: '1.0-0' }}</td>
+                    <td>{{ product.revenue | price }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p class="state-message">No products sold in this period.</p>
+        }
+      </section>
+
+      <section class="report-section">
+        <h2>Top customers</h2>
+        @if (report()?.topUsers?.length) {
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">Customer</th>
+                  <th scope="col">Orders</th>
+                  <th scope="col">Spent</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (user of report()?.topUsers; track user._id) {
+                  <tr>
+                    <td>
+                      <span class="customer-name">{{ user.name }}</span>
+                      <span class="muted">{{ user.email }}</span>
+                    </td>
+                    <td>{{ user.totalPurchases | number: '1.0-0' }}</td>
+                    <td>{{ user.totalSpent | price }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p class="state-message">No customers in this period.</p>
+        }
+      </section>
+    </div>
+  }
+}

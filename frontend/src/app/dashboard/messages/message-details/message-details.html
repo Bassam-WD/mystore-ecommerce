@@ -1,0 +1,38 @@
+<p class="back-link"><a routerLink="/dashboard/messages">Back to messages</a></p>
+
+@switch (status()) {
+  @case ('loading') {
+    <p class="state-message">Loading message...</p>
+  }
+  @case ('error') {
+    <p class="alert alert-error" role="alert">{{ errorMessage() }}</p>
+  }
+  @default {
+    @if (message(); as item) {
+      <article class="card message">
+        <h1>{{ item.subject }}</h1>
+        <p class="sender">
+          {{ item.name }} &lt;<a [href]="'mailto:' + item.email">{{ item.email }}</a
+          >&gt;
+        </p>
+        <p class="muted">{{ item.createdAt | date: 'medium' }}</p>
+        <p class="body">{{ item.message }}</p>
+
+        @if (actionError()) {
+          <p class="alert alert-error" role="alert">{{ actionError() }}</p>
+        }
+
+        <div class="actions">
+          <button
+            type="button"
+            class="button button-outline button-small"
+            [disabled]="isBusy()"
+            (click)="setStatus(item, item.status === 'read' ? 'unread' : 'read')"
+          >
+            {{ item.status === 'read' ? 'Mark as unread' : 'Mark as read' }}
+          </button>
+        </div>
+      </article>
+    }
+  }
+}

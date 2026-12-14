@@ -1,0 +1,190 @@
+<p class="back-link"><a routerLink="/dashboard/products">Back to products</a></p>
+<h1>{{ slug ? 'Edit product' : 'Add product' }}</h1>
+
+@switch (status()) {
+  @case ('loading') {
+    <p class="state-message">Loading product...</p>
+  }
+  @case ('error') {
+    <p class="alert alert-error" role="alert">{{ errorMessage() }}</p>
+  }
+  @default {
+    <form class="product-form" novalidate [formGroup]="productForm" (ngSubmit)="onSubmit()">
+      @if (submitError()) {
+        <p class="alert alert-error" role="alert">{{ submitError() }}</p>
+      }
+
+      <div class="form-layout">
+        <div class="card">
+          <h2>Details</h2>
+
+          <div class="field">
+            <label for="name">Name</label>
+            <input id="name" type="text" formControlName="name" />
+            @if (productForm.controls.name.invalid && productForm.controls.name.touched) {
+              <span class="error-text">Name must be 3 to 100 characters.</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="description">Description</label>
+            <textarea id="description" formControlName="description"></textarea>
+            @if (
+              productForm.controls.description.invalid && productForm.controls.description.touched
+            ) {
+              <span class="error-text">Description must be 20 to 500 characters.</span>
+            }
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="price">Price</label>
+              <input id="price" type="number" min="0" step="0.01" formControlName="price" />
+              @if (productForm.controls.price.invalid && productForm.controls.price.touched) {
+                <span class="error-text">Enter a price of 0 or more.</span>
+              }
+            </div>
+
+            <div class="field">
+              <label for="qty">Quantity in stock</label>
+              <input id="qty" type="number" min="0" step="1" formControlName="qty" />
+              @if (productForm.controls.qty.invalid && productForm.controls.qty.touched) {
+                <span class="error-text">Enter a whole number of 0 or more.</span>
+              }
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="main-category">Category</label>
+              <select
+                id="main-category"
+                [formControl]="mainCategoryControl"
+                (change)="onMainCategoryChange()"
+              >
+                <option value="" disabled>Choose a category</option>
+                @for (node of categoryTree(); track node.category._id) {
+                  <option [value]="node.category._id">{{ node.category.name }}</option>
+                }
+              </select>
+              @if (categoriesError()) {
+                <span class="error-text">{{ categoriesError() }}</span>
+              }
+            </div>
+
+            <div class="field">
+              <label for="category">Subcategory</label>
+              <select id="category" formControlName="categoryId">
+                <option value="" disabled>
+                  {{ mainCategoryId() ? 'Choose a subcategory' : 'Choose a category first' }}
+                </option>
+                @for (subcategory of subcategories(); track subcategory._id) {
+                  <option [value]="subcategory._id">{{ subcategory.name }}</option>
+                }
+              </select>
+              @if (mainCategoryId() && !subcategories().length) {
+                <span class="error-text">
+                  This category has no subcategories yet.
+                  <a routerLink="/dashboard/categories">Add one</a>.
+                </span>
+              } @else if (
+                productForm.controls.categoryId.invalid && productForm.controls.categoryId.touched
+              ) {
+                <span class="error-text">Choose a subcategory.</span>
+              }
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="season">Season</label>
+              <select id="season" formControlName="season">
+                @for (season of seasons; track season) {
+                  <option [value]="season">{{ seasonLabels[season] }}</option>
+                }
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="side">
+          <div class="card">
+            <h2>Visibility</h2>
+            <label class="check">
+              <input type="checkbox" formControlName="isAvailable" />
+              Available in the store
+            </label>
+            <label class="check">
+              <input type="checkbox" formControlName="isNewArrival" />
+              New arrival
+            </label>
+            <label class="check">
+              <input type="checkbox" formControlName="isBestSeller" />
+              Best seller
+            </label>
+          </div>
+
+          <div class="card">
+            <h2>Images</h2>
+            @if (product(); as current) {
+              @if (current.images.length) {
+                <ul class="previews">
+                  @for (image of current.images; track image) {
+                    <li class="preview">
+                      <img [src]="image | imageUrl" alt="" />
+                    </li>
+                  }
+                </ul>
+              } @else {
+                <p class="muted">This product has no images.</p>
+              }
+              <p class="muted">Images cannot be changed after the product is created.</p>
+            } @else {
+              <label class="button button-outline button-small upload" for="images"
+                >Choose images</label
+              >
+              <input
+                #imageInput
+                id="images"
+                class="visually-hidden"
+                type="file"
+                accept=".jpg,.jpeg,.png,.webp,.avif"
+                multiple
+                [disabled]="selectedImages().length >= maxImages"
+                (change)="onImagesSelected(imageInput)"
+              />
+              <p class="muted">Up to {{ maxImages }} images, JPG, PNG, WEBP or AVIF, 2 MB each.</p>
+              @if (imageError()) {
+                <p class="error-text">{{ imageError() }}</p>
+              }
+              @if (selectedImages().length) {
+                <ul class="previews">
+                  @for (image of selectedImages(); track image.previewUrl) {
+                    <li class="preview">
+                      <img [src]="image.previewUrl" [alt]="image.file.name" />
+                      <button
+                        type="button"
+                        class="remove-image"
+                        [attr.aria-label]="'Remove ' + image.file.name"
+                        (click)="removeImage(image)"
+                      >
+                        Remove
+                      </button>
+                    </li>
+                  }
+                </ul>
+              }
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="button" [disabled]="isSubmitting()">
+          {{ slug ? 'Save changes' : 'Create product' }}
+        </button>
+        <a class="button button-outline" routerLink="/dashboard/products">Cancel</a>
+      </div>
+    </form>
+  }
+}

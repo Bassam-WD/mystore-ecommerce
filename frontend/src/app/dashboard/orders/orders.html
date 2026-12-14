@@ -1,0 +1,67 @@
+<div class="page-header">
+  <h1>Orders</h1>
+  <div class="field status-filter">
+    <label for="status-filter">Status</label>
+    <select id="status-filter" [formControl]="statusControl" (change)="changeStatus()">
+      @for (item of orderStatuses; track item) {
+        <option [value]="item">{{ orderStatusLabels[item] }}</option>
+      }
+    </select>
+  </div>
+</div>
+
+@switch (status()) {
+  @case ('loading') {
+    <p class="state-message">Loading orders...</p>
+  }
+  @case ('error') {
+    <p class="alert alert-error" role="alert">{{ errorMessage() }}</p>
+  }
+  @default {
+    @if (orders().length) {
+      <p class="summary">{{ result()?.totalOrders }} orders</p>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">Customer</th>
+              <th scope="col">Items</th>
+              <th scope="col">Total</th>
+              <th scope="col">Status</th>
+              <th scope="col"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (order of orders(); track order._id) {
+              <tr>
+                <td>{{ order.createdAt | date: 'medium' }}</td>
+                <td>
+                  @if (getOrderCustomer(order); as customer) {
+                    <span class="customer-name">{{ customer.name }}</span>
+                    <span class="customer-email">{{ customer.email }}</span>
+                  } @else {
+                    <span class="customer-email">Unknown customer</span>
+                  }
+                </td>
+                <td>{{ order.items.length }}</td>
+                <td>{{ order.totalAmount | price }}</td>
+                <td><app-status-badge [status]="order.status" /></td>
+                <td><a [routerLink]="['/dashboard/orders', order._id]">View</a></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-pagination
+        [currentPage]="result()?.currentPage ?? 1"
+        [totalPages]="result()?.totalPages ?? 1"
+        (pageChange)="goToPage($event)"
+      />
+    } @else {
+      <p class="state-message">
+        No {{ orderStatusLabels[selectedStatus()].toLowerCase() }} orders.
+      </p>
+    }
+  }
+}

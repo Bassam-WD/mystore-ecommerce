@@ -1,0 +1,9 @@
+.content-page {
+  max-width: 48rem;
+}
+
+.content {
+  margin-top: var(--space-5);
+  line-height: 1.7;
+  white-space: pre-line;
+}

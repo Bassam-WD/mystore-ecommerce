@@ -1,0 +1,41 @@
+<h1>Settings</h1>
+
+@switch (status()) {
+  @case ('loading') {
+    <p class="state-message">Loading settings...</p>
+  }
+  @case ('error') {
+    <p class="alert alert-error" role="alert">{{ errorMessage() }}</p>
+  }
+  @default {
+    <form class="card season-form" [formGroup]="seasonForm" (ngSubmit)="save()">
+      <fieldset>
+        <legend>Current season</legend>
+        <p class="muted">
+          Products marked for the other season are hidden from browsing but still appear in search.
+        </p>
+        @for (season of seasons; track season) {
+          <label class="option">
+            <input type="radio" name="season" [value]="season" formControlName="season" />
+            {{ seasonLabels[season] }}
+          </label>
+        }
+      </fieldset>
+
+      @if (actionError()) {
+        <p class="alert alert-error" role="alert">{{ actionError() }}</p>
+      }
+      @if (actionMessage()) {
+        <p class="alert alert-success" role="status">{{ actionMessage() }}</p>
+      }
+
+      <button
+        type="submit"
+        class="button"
+        [disabled]="isSubmitting() || seasonForm.controls.season.value === savedSeason()"
+      >
+        Save
+      </button>
+    </form>
+  }
+}

@@ -1,0 +1,30 @@
+<section class="container">
+  <h1>Orders</h1>
+
+  @switch (status()) {
+    @case ('loading') {
+      <p class="state-message">Loading orders...</p>
+    }
+    @case ('error') {
+      <p class="alert alert-error" role="alert">{{ errorMessage() }}</p>
+    }
+    @default {
+      @if (orders().length) {
+        <ul class="orders">
+          @for (order of orders(); track order._id) {
+            <li class="order">
+              <a class="order-link" [routerLink]="['/orders', order._id]">
+                {{ order.createdAt | date: 'mediumDate' }}
+              </a>
+              <span class="order-total">{{ order.totalAmount | price }}</span>
+              <app-status-badge [status]="order.status" />
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="state-message">You have not placed any orders yet.</p>
+        <a class="button" routerLink="/products-list">Browse products</a>
+      }
+    }
+  }
+</section>

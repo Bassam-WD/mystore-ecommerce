@@ -1,0 +1,111 @@
+<h1>Overview</h1>
+
+<div class="panels">
+  <section class="panel">
+    <header class="panel-header">
+      <h2>Pending orders</h2>
+      @if (pendingOrders().status === 'ready') {
+        <p class="count">{{ pendingOrders().count }}</p>
+      }
+    </header>
+    @switch (pendingOrders().status) {
+      @case ('loading') {
+        <p class="state-message">Loading...</p>
+      }
+      @case ('error') {
+        <p class="alert alert-error" role="alert">{{ pendingOrders().errorMessage }}</p>
+      }
+      @default {
+        @if (pendingOrders().items.length) {
+          <ul class="preview-list">
+            @for (order of pendingOrders().items; track order._id) {
+              <li>
+                <a [routerLink]="['/dashboard/orders', order._id]">
+                  {{ getOrderCustomer(order)?.name ?? 'Customer' }}
+                </a>
+                <span class="meta"
+                  >{{ order.totalAmount | price }} ·
+                  {{ order.createdAt | date: 'mediumDate' }}</span
+                >
+              </li>
+            }
+          </ul>
+          <a class="panel-link" routerLink="/dashboard/orders">All orders</a>
+        } @else {
+          <p class="state-message">No pending orders.</p>
+        }
+      }
+    }
+  </section>
+
+  <section class="panel">
+    <header class="panel-header">
+      <h2>Pending testimonials</h2>
+      @if (pendingTestimonials().status === 'ready') {
+        <p class="count">{{ pendingTestimonials().count }}</p>
+      }
+    </header>
+    @switch (pendingTestimonials().status) {
+      @case ('loading') {
+        <p class="state-message">Loading...</p>
+      }
+      @case ('error') {
+        <p class="alert alert-error" role="alert">{{ pendingTestimonials().errorMessage }}</p>
+      }
+      @default {
+        @if (pendingTestimonials().items.length) {
+          <ul class="preview-list">
+            @for (testimonial of pendingTestimonials().items; track testimonial._id) {
+              <li>
+                <span class="name">{{ testimonial.user.name }}</span>
+                <span class="meta excerpt">{{ testimonial.comment }}</span>
+              </li>
+            }
+          </ul>
+          <a class="panel-link" routerLink="/dashboard/testimonials">Review testimonials</a>
+        } @else {
+          <p class="state-message">No testimonials waiting for approval.</p>
+        }
+      }
+    }
+  </section>
+
+  <section class="panel">
+    <header class="panel-header">
+      <h2>Unread messages</h2>
+      @if (unreadMessages().status === 'ready') {
+        <p class="count">{{ unreadMessages().count }}</p>
+      }
+    </header>
+    @switch (unreadMessages().status) {
+      @case ('loading') {
+        <p class="state-message">Loading...</p>
+      }
+      @case ('error') {
+        <p class="alert alert-error" role="alert">{{ unreadMessages().errorMessage }}</p>
+      }
+      @default {
+        @if (unreadMessages().items.length) {
+          <ul class="preview-list">
+            @for (message of unreadMessages().items; track message._id) {
+              <li>
+                <a [routerLink]="['/dashboard/messages', message._id]">{{ message.subject }}</a>
+                <span class="meta"
+                  >{{ message.name }} · {{ message.createdAt | date: 'mediumDate' }}</span
+                >
+              </li>
+            }
+          </ul>
+          <a
+            class="panel-link"
+            routerLink="/dashboard/messages"
+            [queryParams]="{ status: 'unread' }"
+            >All unread messages</a
+          >
+        } @else {
+          <p class="state-message">No unread messages.</p>
+        }
+      }
+    }
+  </section>
+</div>

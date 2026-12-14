@@ -1,0 +1,47 @@
+<h1>{{ title }}</h1>
+
+@switch (status()) {
+  @case ('loading') {
+    <p class="state-message">Loading...</p>
+  }
+  @case ('error') {
+    <p class="alert alert-error" role="alert">{{ errorMessage() }}</p>
+  }
+  @default {
+    <form class="card editor" novalidate [formGroup]="contentForm" (ngSubmit)="save()">
+      @if (!exists()) {
+        <p class="muted">This page has not been published yet.</p>
+      }
+      @if (actionError()) {
+        <p class="alert alert-error" role="alert">{{ actionError() }}</p>
+      }
+      @if (actionMessage()) {
+        <p class="alert alert-success" role="status">{{ actionMessage() }}</p>
+      }
+
+      <div class="field">
+        <label for="content">Content</label>
+        <textarea id="content" formControlName="content"></textarea>
+        @if (contentForm.controls.content.invalid && contentForm.controls.content.touched) {
+          <span class="error-text">Content must be at least 10 characters.</span>
+        }
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="button" [disabled]="isBusy()">
+          {{ exists() ? 'Save changes' : 'Publish' }}
+        </button>
+        @if (exists()) {
+          <button
+            type="button"
+            class="button button-danger"
+            [disabled]="isBusy()"
+            (click)="delete()"
+          >
+            Delete
+          </button>
+        }
+      </div>
+    </form>
+  }
+}

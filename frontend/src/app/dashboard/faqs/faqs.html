@@ -1,0 +1,96 @@
+<h1>FAQ</h1>
+
+<form class="card faq-form" novalidate [formGroup]="addForm" (ngSubmit)="add()">
+  <h2>Add question</h2>
+  <div class="field">
+    <label for="new-question">Question</label>
+    <input id="new-question" type="text" formControlName="question" />
+    @if (addForm.controls.question.invalid && addForm.controls.question.touched) {
+      <span class="error-text">Question must be 5 to 200 characters.</span>
+    }
+  </div>
+  <div class="field">
+    <label for="new-answer">Answer</label>
+    <textarea id="new-answer" formControlName="answer"></textarea>
+    @if (addForm.controls.answer.invalid && addForm.controls.answer.touched) {
+      <span class="error-text">Answer must be 5 to 1000 characters.</span>
+    }
+  </div>
+  <button type="submit" class="button" [disabled]="isBusy()">Add question</button>
+</form>
+
+@if (actionError()) {
+  <p class="alert alert-error" role="alert">{{ actionError() }}</p>
+}
+
+@switch (status()) {
+  @case ('loading') {
+    <p class="state-message">Loading questions...</p>
+  }
+  @case ('error') {
+    <p class="alert alert-error" role="alert">{{ errorMessage() }}</p>
+  }
+  @default {
+    @if (faqs().length) {
+      <ul class="faq-list">
+        @for (faq of faqs(); track faq._id) {
+          <li class="card">
+            @if (editingId() === faq._id) {
+              <form class="faq-form" novalidate [formGroup]="editForm" (ngSubmit)="save(faq)">
+                <div class="field">
+                  <label [for]="'question-' + faq._id">Question</label>
+                  <input [id]="'question-' + faq._id" type="text" formControlName="question" />
+                  @if (editForm.controls.question.invalid && editForm.controls.question.touched) {
+                    <span class="error-text">Question must be 5 to 200 characters.</span>
+                  }
+                </div>
+                <div class="field">
+                  <label [for]="'answer-' + faq._id">Answer</label>
+                  <textarea [id]="'answer-' + faq._id" formControlName="answer"></textarea>
+                  @if (editForm.controls.answer.invalid && editForm.controls.answer.touched) {
+                    <span class="error-text">Answer must be 5 to 1000 characters.</span>
+                  }
+                </div>
+                <div class="actions">
+                  <button type="submit" class="button button-small" [disabled]="isBusy()">
+                    Save
+                  </button>
+                  <button
+                    type="button"
+                    class="button button-outline button-small"
+                    (click)="cancelEdit()"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            } @else {
+              <p class="question">{{ faq.question }}</p>
+              <p class="answer">{{ faq.answer }}</p>
+              <div class="actions">
+                <button
+                  type="button"
+                  class="button button-outline button-small"
+                  [disabled]="isBusy()"
+                  (click)="startEdit(faq)"
+                >
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  class="button button-danger button-small"
+                  [disabled]="isBusy()"
+                  (click)="delete(faq)"
+                >
+                  Delete
+                </button>
+              </div>
+            }
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="state-message">No questions yet.</p>
+    }
+  }
+}

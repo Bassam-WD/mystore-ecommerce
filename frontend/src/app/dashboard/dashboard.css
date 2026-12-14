@@ -1,0 +1,31 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background: var(--color-surface);
+}
+
+.sidebar {
+  display: block;
+}
+
+.dashboard-main {
+  min-width: 0;
+  padding: var(--space-5) var(--space-4);
+}
+
+@media (min-width: 64rem) {
+  :host {
+    display: grid;
+    grid-template-columns: 15rem 1fr;
+  }
+
+  .sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+  }
+
+  .dashboard-main {
+    padding: var(--space-6);
+  }
+}

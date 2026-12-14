@@ -1,0 +1,126 @@
+.testimonials h2 {
+  margin-bottom: var(--space-4);
+}
+
+.testimonial-list {
+  display: grid;
+  gap: var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.testimonial {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.rating {
+  color: var(--color-border);
+  letter-spacing: 0.1em;
+}
+
+.star-filled {
+  color: var(--color-text);
+}
+
+.comment {
+  white-space: pre-line;
+}
+
+.author {
+  margin-top: auto;
+  font-size: var(--font-size-small);
+  font-weight: 500;
+}
+
+.date {
+  margin-left: var(--space-2);
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.testimonial-form {
+  display: flex;
+  flex-direction: column;
+  max-width: 36rem;
+  margin-top: var(--space-6);
+}
+
+.testimonial-form h3,
+.testimonial-form .alert,
+.writing-as {
+  margin-bottom: var(--space-4);
+}
+
+.testimonial-form .button {
+  align-self: flex-start;
+}
+
+.writing-as {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.rating-field {
+  padding: 0;
+  border: 0;
+}
+
+.rating-field legend {
+  margin-bottom: var(--space-2);
+  font-size: var(--font-size-small);
+  font-weight: 500;
+}
+
+.rating-options {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.rating-option {
+  position: relative;
+  cursor: pointer;
+}
+
+.rating-option input {
+  position: absolute;
+  opacity: 0;
+}
+
+.rating-star {
+  display: block;
+  padding-inline: var(--space-1);
+  color: var(--color-border);
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+.rating-star.star-filled {
+  color: var(--color-text);
+}
+
+.rating-option input:focus-visible + .rating-star {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.login-prompt {
+  margin-top: var(--space-5);
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 48rem) {
+  .testimonial-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 64rem) {
+  .testimonial-list {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

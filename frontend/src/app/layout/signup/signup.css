@@ -1,0 +1,23 @@
+.auth {
+  max-width: 28rem;
+  margin-inline: auto;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--space-5);
+}
+
+.auth-form .alert {
+  margin-bottom: var(--space-4);
+}
+
+.auth-form .button {
+  align-self: stretch;
+}
+
+.auth-switch {
+  margin-top: var(--space-5);
+  color: var(--color-text-muted);
+}

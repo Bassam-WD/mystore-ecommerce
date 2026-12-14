@@ -1,0 +1,98 @@
+<section class="container">
+  <h1>Cart</h1>
+
+  @switch (status()) {
+  @case ('loading') {
+  <p class="state-message">Loading cart...</p>
+  }
+  @case ('error') {
+  <p class="alert alert-error" role="alert">{{ errorMessage() }}</p>
+  }
+  @default {
+  @if (lines().length) {
+  @if (actionError()) {
+  <p class="alert alert-error" role="alert">{{ actionError() }}</p>
+  }
+
+  <ul class="lines">
+    @for (line of lines(); track line.productId) {
+    <li class="line">
+      <a [routerLink]="['/products-list', line.slug]">
+        @if (line.image) {
+        <img class="line-image" [src]="line.image | imageUrl" [alt]="line.name" />
+        } @else {
+        <div class="line-image"></div>
+        }
+      </a>
+
+      <div class="line-info">
+        <a class="line-name" [routerLink]="['/products-list', line.slug]">{{
+          line.name
+          }}</a>
+        <p class="line-price">{{ line.price | price }}</p>
+
+        @if (line.isPriceChanged) {
+        @if (line.newPrice < line.oldPrice) { <p class="alert alert-success">
+          Price dropped from {{ line.oldPrice | price }} to {{ line.newPrice | price }}.
+          </p>
+          } @else {
+          <p class="alert alert-error">
+            Price increased from {{ line.oldPrice | price }} to {{ line.newPrice | price }}.
+          </p>
+          }
+          }
+
+          @if (line.issue) {
+          <p class="error-text">{{ line.issue }}</p>
+          }
+
+          <div class="line-actions">
+            <div class="quantity-control" role="group" [attr.aria-label]="'Quantity of ' + line.name">
+              <button type="button" class="button button-outline button-small" aria-label="Decrease quantity"
+                [disabled]="isBusy() || line.quantity <= 1" (click)="changeQuantity(line, line.quantity - 1)">
+                -
+              </button>
+              <span class="quantity-value">{{ line.quantity }}</span>
+              <button type="button" class="button button-outline button-small" aria-label="Increase quantity"
+                [disabled]="isBusy() || !line.isAvailable || line.quantity >= line.stock"
+                (click)="changeQuantity(line, line.quantity + 1)">
+                +
+              </button>
+            </div>
+            <button type="button" class="button button-outline button-small" [disabled]="isBusy()"
+              (click)="remove(line)">
+              Remove
+            </button>
+          </div>
+      </div>
+
+      <p class="line-total">{{ line.price * line.quantity | price }}</p>
+    </li>
+    }
+  </ul>
+
+  <div class="summary">
+    <p class="total">Total: {{ total() | price }}</p>
+    <div class="summary-actions">
+      <button type="button" class="button button-outline" [disabled]="isBusy()" (click)="clear()">
+        Clear cart
+      </button>
+      @if (!isAdmin()) {
+      <button type="button" class="button" [disabled]="isBusy() || !canCheckout()" (click)="checkout()">
+        {{ isLoggedIn() ? 'Checkout' : 'Login to checkout' }}
+      </button>
+      }
+    </div>
+    @if (isAdmin()) {
+    <p class="admin-note">
+      Admin accounts can't place orders. Log in with a customer account to check out.
+    </p>
+    }
+  </div>
+  } @else {
+  <p class="state-message">Your cart is empty.</p>
+  <a class="button" routerLink="/products-list">Browse products</a>
+  }
+  }
+  }
+</section>

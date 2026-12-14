@@ -1,0 +1,91 @@
+<div class="page-header">
+  <h1>Products</h1>
+  <a class="button" routerLink="/dashboard/products/new">Add product</a>
+</div>
+
+<form class="search" role="search" [formGroup]="searchForm" (ngSubmit)="search()">
+  <label class="visually-hidden" for="product-search">Search products</label>
+  <input id="product-search" type="search" placeholder="Search by name" formControlName="search" />
+  <button type="submit" class="button button-outline">Search</button>
+</form>
+
+@if (actionError()) {
+<p class="alert alert-error" role="alert">{{ actionError() }}</p>
+}
+
+@switch (status()) {
+@case ('loading') {
+<p class="state-message">Loading products...</p>
+}
+@case ('error') {
+<p class="alert alert-error" role="alert">{{ errorMessage() }}</p>
+}
+@default {
+@if (products().length) {
+<p class="summary">{{ result()?.totalResults }} products</p>
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th scope="col"><span class="visually-hidden">Image</span></th>
+        <th scope="col">Name</th>
+        <th scope="col">Price</th>
+        <th scope="col">Stock</th>
+        <th scope="col">Season</th>
+        <th scope="col">Status</th>
+        <th scope="col"><span class="visually-hidden">Actions</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (product of products(); track product._id) {
+      <tr>
+        <td>
+          @if (product.images.length) {
+          <img class="thumb" [src]="product.images[0] | imageUrl" alt="" />
+          } @else {
+          <span class="thumb"></span>
+          }
+        </td>
+        <td>
+          <span class="product-name">{{ product.name }}</span>
+          <span class="tags">
+            @if (product.isNewArrival) {
+            <span class="tag">New arrival</span>
+            }
+            @if (product.isBestSeller) {
+            <span class="tag">Best seller</span>
+            }
+          </span>
+        </td>
+        <td>{{ product.price | price }}</td>
+        <td [class.out-of-stock]="product.qty === 0">{{ product.qty }}</td>
+        <td>{{ seasonLabels[product.season] }}</td>
+        <td>
+          @if (product.isAvailable) {
+          Available
+          } @else {
+          <span class="muted">Hidden</span>
+          }
+        </td>
+        <td>
+          <div class="row-actions">
+            <a class="button button-outline button-small"
+              [routerLink]="['/dashboard/products', product.slug, 'edit']">Edit</a>
+            <button type="button" class="button button-danger button-small" [disabled]="deletingId() === product._id"
+              (click)="delete(product)">
+              Delete
+            </button>
+          </div>
+        </td>
+      </tr>
+      }
+    </tbody>
+  </table>
+</div>
+<app-pagination [currentPage]="result()?.currentPage ?? 1" [totalPages]="result()?.totalPages ?? 1"
+  (pageChange)="goToPage($event)" />
+} @else {
+<p class="state-message">No products found.</p>
+}
+}
+}

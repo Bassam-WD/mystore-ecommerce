@@ -1,0 +1,41 @@
+<div class="container">
+  @switch (status()) {
+    @case ('loading') {
+      <p class="state-message">Loading products...</p>
+    }
+    @case ('error') {
+      <p class="alert alert-error" role="alert">{{ errorMessage() }}</p>
+    }
+    @default {
+      @if (home(); as data) {
+        <section class="home-section">
+          <h2>New arrivals</h2>
+          @if (data.newArrivals.length) {
+            <div class="product-grid">
+              @for (product of data.newArrivals; track product._id) {
+                <app-product [product]="product" />
+              }
+            </div>
+          } @else {
+            <p class="state-message">No new arrivals right now.</p>
+          }
+        </section>
+
+        <section class="home-section">
+          <h2>Best sellers</h2>
+          @if (data.bestSellers.length) {
+            <div class="product-grid">
+              @for (product of data.bestSellers; track product._id) {
+                <app-product [product]="product" />
+              }
+            </div>
+          } @else {
+            <p class="state-message">No best sellers right now.</p>
+          }
+        </section>
+      }
+    }
+  }
+
+  <app-testimonials class="home-testimonials" />
+</div>

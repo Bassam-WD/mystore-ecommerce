@@ -1,0 +1,24 @@
+.editor {
+  max-width: 56rem;
+  margin-top: var(--space-5);
+}
+
+.editor .alert,
+.muted {
+  margin-bottom: var(--space-4);
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+textarea {
+  min-height: 24rem;
+  line-height: 1.6;
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-3);
+}

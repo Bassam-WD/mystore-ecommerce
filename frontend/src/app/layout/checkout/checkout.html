@@ -1,0 +1,105 @@
+<section class="container">
+  <h1>Checkout</h1>
+
+  @switch (status()) {
+    @case ('loading') {
+      <p class="state-message">Loading cart...</p>
+    }
+    @case ('error') {
+      <p class="alert alert-error" role="alert">{{ errorMessage() }}</p>
+    }
+    @default {
+      @if (lines().length) {
+        <div class="checkout">
+          <form class="address-form" novalidate [formGroup]="checkoutForm" (ngSubmit)="onSubmit()">
+            <h2>Shipping address</h2>
+
+            @if (submitError()) {
+              <p class="alert alert-error" role="alert">{{ submitError() }}</p>
+            }
+
+            @if (savedAddresses().length) {
+              <fieldset class="address-choices">
+                <legend class="visually-hidden">Choose a shipping address</legend>
+                @for (saved of savedAddresses(); track saved._id) {
+                  <label class="address-choice">
+                    <input type="radio" [value]="saved._id" [formControl]="addressChoice" />
+                    <span>
+                      <span class="address-label">{{ saved.label }}</span>
+                      <span class="address-text">{{ saved.address }}</span>
+                      <span class="address-text">{{ saved.phone }}</span>
+                    </span>
+                  </label>
+                }
+                <label class="address-choice">
+                  <input type="radio" value="new" [formControl]="addressChoice" />
+                  <span class="address-label">New address</span>
+                </label>
+              </fieldset>
+            }
+
+            @if (isNewAddress()) {
+              <div class="field">
+                <label for="label">Address name</label>
+                <input id="label" type="text" placeholder="Home" formControlName="label" />
+                @if (checkoutForm.controls.label.invalid && checkoutForm.controls.label.touched) {
+                  <span class="error-text"
+                    >Enter a name for this address, up to 30 characters.</span
+                  >
+                }
+              </div>
+
+              <div class="field">
+                <label for="address">Address</label>
+                <textarea
+                  id="address"
+                  autocomplete="street-address"
+                  formControlName="address"
+                ></textarea>
+                @if (
+                  checkoutForm.controls.address.invalid && checkoutForm.controls.address.touched
+                ) {
+                  <span class="error-text">Enter your full address, 5 to 200 characters.</span>
+                }
+              </div>
+
+              <div class="field">
+                <label for="phone">Phone</label>
+                <input id="phone" type="tel" autocomplete="tel" formControlName="phone" />
+                @if (checkoutForm.controls.phone.invalid && checkoutForm.controls.phone.touched) {
+                  <span class="error-text">Enter a valid phone number.</span>
+                }
+              </div>
+              <p class="address-hint">This address will be saved for your next orders.</p>
+            }
+
+            <button type="submit" class="button" [disabled]="isSubmitting() || hasIssues()">
+              Place order
+            </button>
+          </form>
+
+          <aside class="order-summary">
+            <h2>Order summary</h2>
+            @if (hasIssues()) {
+              <p class="alert alert-error" role="alert">
+                Some items cannot be ordered. <a routerLink="/cart">Review your cart</a>.
+              </p>
+            }
+            <ul class="summary-lines">
+              @for (line of lines(); track line.productId) {
+                <li class="summary-line">
+                  <span>{{ line.name }} x {{ line.quantity }}</span>
+                  <span>{{ line.price * line.quantity | price }}</span>
+                </li>
+              }
+            </ul>
+            <p class="total">Total: {{ total() | price }}</p>
+          </aside>
+        </div>
+      } @else {
+        <p class="state-message">Your cart is empty.</p>
+        <a class="button" routerLink="/products-list">Browse products</a>
+      }
+    }
+  }
+</section>

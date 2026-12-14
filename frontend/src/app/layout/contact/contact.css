@@ -1,0 +1,22 @@
+.contact {
+  max-width: 36rem;
+}
+
+.intro {
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+.contact-form {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--space-5);
+}
+
+.contact-form .alert {
+  margin-bottom: var(--space-4);
+}
+
+.contact-form .button {
+  align-self: flex-start;
+}

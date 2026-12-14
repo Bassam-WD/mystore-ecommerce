@@ -1,0 +1,93 @@
+<p class="back-link"><a routerLink="/dashboard/orders">Back to orders</a></p>
+
+@switch (status()) {
+  @case ('loading') {
+    <p class="state-message">Loading order...</p>
+  }
+  @case ('error') {
+    <p class="alert alert-error" role="alert">{{ errorMessage() }}</p>
+  }
+  @default {
+    @if (order(); as item) {
+      <div class="heading">
+        <h1>Order of {{ item.createdAt | date: 'medium' }}</h1>
+        <app-status-badge [status]="item.status" />
+      </div>
+
+      @if (actionError()) {
+        <p class="alert alert-error" role="alert">{{ actionError() }}</p>
+      }
+      @if (actionMessage()) {
+        <p class="alert alert-success" role="status">{{ actionMessage() }}</p>
+      }
+
+      <div class="order-layout">
+        <div class="card">
+          <h2>Items</h2>
+          <ul class="items">
+            @for (line of item.items; track line.product) {
+              <li class="item">
+                <span>{{ line.name }} x {{ line.quantity }}</span>
+                <span>{{ line.price * line.quantity | price }}</span>
+              </li>
+            }
+          </ul>
+          <p class="total">Total: {{ item.totalAmount | price }}</p>
+        </div>
+
+        <div class="side">
+          <div class="card">
+            <h2>Customer</h2>
+            @if (customer(); as person) {
+              <p>{{ person.name }}</p>
+              <p class="muted">{{ person.email }}</p>
+            } @else {
+              <p class="muted">Customer details are not available.</p>
+            }
+          </div>
+
+          <div class="card">
+            <h2>Shipping address</h2>
+            <address class="address">
+              <strong>{{ item.shippingAddress.label }}</strong>
+              <span>{{ item.shippingAddress.address }}</span>
+              <span>{{ item.shippingAddress.phone }}</span>
+            </address>
+          </div>
+
+          <div class="card">
+            <h2>Manage</h2>
+            <div class="field">
+              <label for="order-status">Status</label>
+              <select id="order-status" [formControl]="statusControl">
+                @for (option of orderStatuses; track option) {
+                  <option [value]="option">{{ orderStatusLabels[option] }}</option>
+                }
+              </select>
+            </div>
+            <div class="actions">
+              <button
+                type="button"
+                class="button"
+                [disabled]="isBusy() || statusControl.value === item.status"
+                (click)="updateStatus(item)"
+              >
+                Update status
+              </button>
+              @if (isCancellable()) {
+                <button
+                  type="button"
+                  class="button button-danger"
+                  [disabled]="isBusy()"
+                  (click)="cancel(item)"
+                >
+                  Cancel order
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+  }
+}

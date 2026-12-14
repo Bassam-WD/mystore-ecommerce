@@ -1,0 +1,45 @@
+:host {
+  display: block;
+}
+
+.card-link {
+  display: block;
+  color: var(--color-text);
+}
+
+.card-link:hover {
+  text-decoration: none;
+}
+
+.card-link:hover .card-name {
+  text-decoration: underline;
+}
+
+.card-image {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.card-name {
+  margin-top: var(--space-3);
+  font-size: var(--font-size-base);
+  font-weight: 500;
+}
+
+.card-price {
+  margin-top: var(--space-1);
+  font-weight: 600;
+}
+
+.card-note {
+  margin-top: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.out-of-stock {
+  color: var(--color-danger);
+}

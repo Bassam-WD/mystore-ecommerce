@@ -1,0 +1,12 @@
+.home-section + .home-section {
+  margin-top: var(--space-7);
+}
+
+.home-section h2 {
+  margin-bottom: var(--space-4);
+}
+
+.home-testimonials {
+  display: block;
+  margin-top: var(--space-7);
+}

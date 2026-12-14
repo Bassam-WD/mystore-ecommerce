@@ -1,0 +1,86 @@
+.add-form {
+  margin-top: var(--space-5);
+}
+
+.add-form h2 {
+  margin-bottom: var(--space-4);
+  font-size: var(--font-size-base);
+}
+
+.add-fields {
+  display: grid;
+  gap: 0 var(--space-4);
+}
+
+.add-fields .button {
+  justify-self: start;
+}
+
+.alert {
+  margin-top: var(--space-4);
+}
+
+.category-list {
+  margin-top: var(--space-5);
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-background);
+  list-style: none;
+}
+
+.category-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.category-row:first-child {
+  border-top: 0;
+}
+
+.category-row.main {
+  background: var(--color-surface);
+  font-weight: 600;
+}
+
+.category-row.sub {
+  padding-left: var(--space-6);
+}
+
+.row-actions,
+.rename-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.rename-form {
+  flex: 1;
+  font-weight: 400;
+}
+
+.rename-form input {
+  flex: 1;
+  min-width: 12rem;
+}
+
+.rename-form .error-text {
+  flex-basis: 100%;
+}
+
+@media (min-width: 48rem) {
+  .add-fields {
+    grid-template-columns: 2fr 2fr auto;
+    align-items: start;
+  }
+
+  .add-fields .button {
+    margin-top: 1.75rem;
+  }
+}

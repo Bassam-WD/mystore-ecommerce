@@ -1,0 +1,16 @@
+<article class="card">
+  <a class="card-link" [routerLink]="['/products-list', product().slug]">
+    @if (product().images[0]; as image) {
+      <img class="card-image" loading="lazy" [src]="image | imageUrl" [alt]="product().name" />
+    } @else {
+      <div class="card-image"></div>
+    }
+    <h3 class="card-name">{{ product().name }}</h3>
+  </a>
+  <p class="card-price">{{ product().price | price }}</p>
+  @if (stockLabel(); as label) {
+    <p class="card-note" [class.out-of-stock]="product().qty === 0">{{ label }}</p>
+  } @else if (!product().isAvailable) {
+    <p class="card-note">Unavailable</p>
+  }
+</article>

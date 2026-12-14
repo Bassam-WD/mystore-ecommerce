@@ -1,0 +1,88 @@
+<section class="container">
+  <h1>Our Products</h1>
+
+  <form class="filters" [formGroup]="filterForm" (ngSubmit)="apply()">
+    <div class="field filter-search">
+      <label for="search">Search</label>
+      <input id="search" type="search" formControlName="search" />
+    </div>
+
+    <div class="field">
+      <label for="main-category">Category</label>
+      <select id="main-category" formControlName="mainCategoryId" (change)="onMainCategoryChange()">
+        <option value="">All categories</option>
+        @for (node of categoryTree(); track node.category._id) {
+          <option [value]="node.category._id">{{ node.category.name }}</option>
+        }
+      </select>
+    </div>
+
+    @if (subcategories().length) {
+      <div class="field">
+        <label for="subcategory">Subcategory</label>
+        <select id="subcategory" formControlName="subcategoryId" (change)="apply()">
+          <option value="">All</option>
+          @for (subcategory of subcategories(); track subcategory._id) {
+            <option [value]="subcategory._id">{{ subcategory.name }}</option>
+          }
+        </select>
+      </div>
+    }
+
+    <div class="field">
+      <label for="min-price">Min price</label>
+      <input id="min-price" type="number" min="0" formControlName="minPrice" />
+      @if (filterForm.controls.minPrice.invalid && filterForm.controls.minPrice.touched) {
+        <span class="error-text">Price cannot be negative.</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="max-price">Max price</label>
+      <input id="max-price" type="number" min="0" formControlName="maxPrice" />
+      @if (filterForm.controls.maxPrice.invalid && filterForm.controls.maxPrice.touched) {
+        <span class="error-text">Price cannot be negative.</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="sort">Sort by</label>
+      <select id="sort" formControlName="sort" (change)="apply()">
+        <option value="">Default</option>
+        @for (option of sortOptions; track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="filter-actions">
+      <button type="submit" class="button">Apply</button>
+      <button type="button" class="button button-outline" (click)="clear()">Clear</button>
+    </div>
+  </form>
+
+  @switch (status()) {
+    @case ('loading') {
+      <p class="state-message">Loading products...</p>
+    }
+    @case ('error') {
+      <p class="alert alert-error" role="alert">{{ errorMessage() }}</p>
+    }
+    @default {
+      @if (products().length) {
+        <div class="product-grid">
+          @for (product of products(); track product._id) {
+            <app-product [product]="product" />
+          }
+        </div>
+        <app-pagination
+          [currentPage]="result()?.currentPage ?? 1"
+          [totalPages]="result()?.totalPages ?? 1"
+          (pageChange)="goToPage($event)"
+        />
+      } @else {
+        <p class="state-message">No products found.</p>
+      }
+    }
+  }
+</section>

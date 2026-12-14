@@ -1,0 +1,134 @@
+.header {
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-background);
+}
+
+.header-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3.5rem;
+}
+
+.logo {
+  color: var(--color-text);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.logo:hover {
+  text-decoration: none;
+}
+
+.nav {
+  display: none;
+  width: 100%;
+  padding-bottom: var(--space-4);
+}
+
+.nav.open {
+  display: block;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+.nav-link {
+  display: block;
+  padding: var(--space-2) 0;
+  color: var(--color-text);
+}
+
+.nav-link.active {
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.nav-button {
+  border: 0;
+  background: none;
+  font: inherit;
+}
+
+.nav-button:hover {
+  text-decoration: underline;
+}
+
+.subcategories {
+  padding-left: var(--space-4);
+}
+
+.nav-account {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.user-name {
+  padding: var(--space-2) 0;
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 64rem) {
+  .menu-toggle {
+    display: none;
+  }
+
+  .nav,
+  .nav.open {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    width: auto;
+    margin-left: var(--space-6);
+    padding-bottom: 0;
+  }
+
+  .nav-links,
+  .nav-account {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+  }
+
+  .nav-account {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .nav-link,
+  .user-name {
+    padding: var(--space-4) 0;
+  }
+
+  .category {
+    position: relative;
+  }
+
+  .subcategories {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 10;
+    min-width: 12rem;
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-background);
+  }
+
+  .category:hover .subcategories,
+  .category:focus-within .subcategories {
+    display: block;
+  }
+
+  .subcategories .nav-link {
+    padding: var(--space-2) 0;
+  }
+}

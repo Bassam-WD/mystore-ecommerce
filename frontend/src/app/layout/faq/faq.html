@@ -1,0 +1,29 @@
+<section class="container faq">
+  <h1>Frequently asked questions</h1>
+
+  @switch (status()) {
+    @case ('loading') {
+      <p class="state-message">Loading questions...</p>
+    }
+    @case ('error') {
+      <p class="alert alert-error" role="alert">{{ errorMessage() }}</p>
+    }
+    @default {
+      @if (faqs().length) {
+        <div class="faq-list">
+          @for (faq of faqs(); track faq._id) {
+            <details class="faq-item">
+              <summary>{{ faq.question }}</summary>
+              <p class="answer">{{ faq.answer }}</p>
+            </details>
+          }
+        </div>
+      } @else {
+        <p class="state-message">No questions have been added yet.</p>
+      }
+    }
+  }
+
+  <p class="contact-hint">Still have a question? <a routerLink="/contact">Contact us</a>.</p>
+</section>
+    
